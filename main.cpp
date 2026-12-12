@@ -12,7 +12,14 @@ struct menuItemType
     double menuPrice;
 };
 
-void getData(vector<menuItemType>& meniu)
+struct orderItemType
+{
+    string orderItem;
+    double orderPrice;
+    int orderQuantity;
+};
+
+void getData(vector<menuItemType>& menuList)
 {
     ifstream failas("meniu.txt");
 
@@ -42,27 +49,117 @@ void getData(vector<menuItemType>& meniu)
         patiekalas.menuItem = pavadinimas;
         patiekalas.menuPrice = kaina;
 
-        meniu.push_back(patiekalas);
+        menuList.push_back(patiekalas);
     }
 
     failas.close();
 }
 
+void showMenu(vector<menuItemType>& menuList)
+{
+    cout << string(50, '-') << endl;
+    cout << setw(25) << "Meniu" << endl;
+    cout << string(50, '-') << endl;
+
+    for (int i = 0; i < menuList.size(); i++)
+    {
+        cout << i + 1 << ". " 
+        << menuList[i].menuItem << " - " 
+        << fixed << setprecision(2) 
+        << menuList[i].menuPrice << " EUR" << endl;
+    }
+
+    cout << string(50, '-') << endl;
+    cout << "Galite pasirinkiti patiekalo numeri nuo 1 iki " << menuList.size() << endl;
+    cout << "Iveskite 0, jei norite iseiti is meniu." << endl;
+}
+
+void takeOrder(vector<menuItemType>& menuList, vector<orderItemType> &orderList)
+{
+    int pasirinkimas;
+    int kiekis;
+
+    while (true)
+    {
+        cout << "Pasirinkite patiekala: ";
+        cin >> pasirinkimas;
+
+        if (pasirinkimas == 0)
+        {
+            break;
+        }
+
+        if (pasirinkimas < 1 || pasirinkimas > menuList.size())
+        {
+            cout << "Neteisingas pasirinkimas!" << endl;
+            continue;
+        }
+
+        cout << "Iveskite kieki: ";
+        cin >> kiekis;
+
+        if (kiekis <= 0)
+        {
+            cout << "Kiekis turi buti didesnis uz 0!" << endl;
+            continue;
+        }
+
+        orderItemType uzsakymas;
+
+        uzsakymas.orderItem = menuList[pasirinkimas - 1].menuItem;
+        uzsakymas.orderPrice = menuList[pasirinkimas - 1].menuPrice;
+        uzsakymas.orderQuantity = kiekis;
+
+        orderList.push_back(uzsakymas);
+
+        cout << "Patiekalas pridėtas į užsakyma!" << endl;
+    }
+}
+
+void printCheck(vector<orderItemType>& orderList) 
+{
+    double tarpineSuma = 0;
+
+    cout << endl;
+    cout << string(50,'-') << endl;
+    cout << setw(30) << "KLIENTO CEKIS" << endl;
+    cout << string(50,'-') << endl;
+
+    for (int i = 0; i < orderList.size(); i++)
+    {
+        double suma = orderList[i].orderPrice * orderList[i].orderQuantity;
+
+        cout << orderList[i].orderItem << endl;
+
+        cout << " " << orderList[i].orderQuantity << " x " << orderList[i].orderPrice << " EUR = " << suma << " EUR" << endl;
+        tarpineSuma += suma;
+    }
+
+    double PVM = tarpineSuma * 0.21;
+    double galutineSuma = tarpineSuma + PVM;
+
+    cout << string(50,'-') << endl;
+    cout << "Tarpinė suma: " << tarpineSuma << " EUR" << endl;
+    cout << "PVM: " << PVM << " EUR" << endl;
+    cout << "Galutinė suma: " << galutineSuma << " EUR" << endl;
+}
+
 int main() 
 {
+
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 
-    vector<menuItemType> meniu;
+    vector<menuItemType> menuList;
+    vector<orderItemType> orderList;
 
-    getData(meniu);
+    getData(menuList);
 
-    for (int i = 0; i < meniu.size(); i++)
-    {   
-        cout << i + 1 << ". ";
-        cout << meniu[i].menuItem << " ";
-        cout << meniu[i].menuPrice << " EUR" << endl;
-    }
+    showMenu(menuList);
+
+    takeOrder (menuList, orderList);
+
+    printCheck(orderList);
 
     return 0;
 }
