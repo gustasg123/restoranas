@@ -33,10 +33,8 @@ void getData(vector<menuItemType>& menuList)
     string pavadinimas;
     double kaina;
 
-    // praleidžiame pirma eilute
     getline(failas, eilute);
 
-    // skaitome faila iki jo pabaigos
     while (getline(failas, eilute))
     {
         int kablelis = eilute.rfind(',');
@@ -65,7 +63,6 @@ void showMenu(vector<menuItemType>& menuList)
     {
         cout << i + 1 << ". " 
         << menuList[i].menuItem << " - " 
-        << fixed << setprecision(2) 
         << menuList[i].menuPrice << " EUR" << endl;
     }
 
@@ -118,12 +115,26 @@ void takeOrder(vector<menuItemType>& menuList, vector<orderItemType> &orderList)
 
 void printCheck(vector<orderItemType>& orderList) 
 {
-    double tarpineSuma = 0;
+    ofstream cekis("receipt.txt");
+    cekis << fixed << setprecision(2);
 
+    if (!cekis.is_open())
+    {
+        cout << "Klaida: Nepavyko sukurti cekio failo!" << endl;
+        return;
+    }
+
+    double tarpineSuma = 0;
+    
     cout << endl;
     cout << string(50,'-') << endl;
     cout << setw(30) << "KLIENTO CEKIS" << endl;
     cout << string(50,'-') << endl;
+
+    cekis << endl;
+    cekis << string(50,'-') << endl;
+    cekis << setw(30) << "KLIENTO CEKIS" << endl;
+    cekis << string(50,'-') << endl;
 
     for (int i = 0; i < orderList.size(); i++)
     {
@@ -131,8 +142,12 @@ void printCheck(vector<orderItemType>& orderList)
 
         cout << orderList[i].orderItem << endl;
 
+        cekis << orderList[i].orderItem << endl;
+
         cout << " " << orderList[i].orderQuantity << " x " << orderList[i].orderPrice << " EUR = " << suma << " EUR" << endl;
         tarpineSuma += suma;
+
+        cekis << " " << orderList[i].orderQuantity << " x " << orderList[i].orderPrice << " EUR = " << suma << " EUR" << endl;
     }
 
     double PVM = tarpineSuma * 0.21;
@@ -142,6 +157,17 @@ void printCheck(vector<orderItemType>& orderList)
     cout << "Tarpinė suma: " << tarpineSuma << " EUR" << endl;
     cout << "PVM: " << PVM << " EUR" << endl;
     cout << "Galutinė suma: " << galutineSuma << " EUR" << endl;
+    cout << string(50,'-') << endl;
+
+    cekis << string(50,'-') << endl;
+    cekis << "Tarpinė suma: " << tarpineSuma << " EUR" << endl;
+    cekis << "PVM: " << PVM << " EUR" << endl;
+    cekis << "Galutinė suma: " << galutineSuma << " EUR" << endl;
+    cekis << string(50,'-') << endl;
+
+    cekis.close();
+
+    cout << "\nCekis issaugotas receipt.txt faile!\n" << endl;
 }
 
 int main() 
@@ -149,6 +175,8 @@ int main()
 
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
+
+    cout << fixed << setprecision(2);
 
     vector<menuItemType> menuList;
     vector<orderItemType> orderList;
